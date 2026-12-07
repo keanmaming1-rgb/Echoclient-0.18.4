@@ -18,7 +18,7 @@ jobs:
       - name: Extract source
         run: |
           mkdir source
-          unzip -q *.zip -d source
+          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d source
           PROJECT=$(find source -name gradlew -type f | head -n 1)
           test -n "$PROJECT"
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
@@ -27,11 +27,10 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
+          unset JAVA_TOOL_OPTIONS
+          unset JDK_JAVA_OPTIONS
+          unset _JAVA_OPTIONS
           ./gradlew --no-daemon clean remapJar
-          
-          
-          
-
 
       - uses: actions/upload-artifact@v4
         with:

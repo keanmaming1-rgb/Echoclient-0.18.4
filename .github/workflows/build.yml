@@ -15,14 +15,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Extract source
-        run: |
-          mkdir source
-          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d source
-          PROJECT=$(find source -name gradlew -type f | head -n 1)
-          test -n "$PROJECT"
-          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
-
+      - - name: Build JAR
+  run: |
+    cd "$PROJECT_DIR"
+    java -Xmx1g -Xms256m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon clean remapJar
       - name: Build JAR
         run: |
           cd "$PROJECT_DIR"

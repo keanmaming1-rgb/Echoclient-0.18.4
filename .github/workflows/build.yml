@@ -24,7 +24,6 @@ jobs:
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
       - name: Build JAR
-        name: Build JAR
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew

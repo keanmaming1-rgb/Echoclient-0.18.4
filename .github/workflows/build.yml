@@ -26,12 +26,7 @@ jobs:
       - name: Build JAR
         run: |
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          unset JAVA_TOOL_OPTIONS
-          unset JDK_JAVA_OPTIONS
-          unset _JAVA_OPTIONS
-          ./gradlew --no-daemon clean remapJar
-
+                    java -Xmx1g -Xms256m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon clean remapJar
       - uses: actions/upload-artifact@v4
         with:
           name: EchoClient-Fabric-0.18.4

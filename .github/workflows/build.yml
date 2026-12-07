@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -15,17 +16,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - - name: Build JAR
-  run: |
-    cd "$PROJECT_DIR"
-    java -Xmx1g -Xms256m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon clean remapJar
+      - name: Extract source
+        run: |
+          mkdir source
+          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d source
+          PROJECT=$(find source -name gradlew -type f | head -n 1)
+          test -n "$PROJECT"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+
       - name: Build JAR
         run: |
           cd "$PROJECT_DIR"
-                    java -Xmx1g -Xms256m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon clean remapJar
+          test -f gradle/wrapper/gradle-wrapper.jar
+          java -Xmx1g -Xms256m -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon clean remapJar
+
       - uses: actions/upload-artifact@v4
         with:
           name: EchoClient-Fabric-0.18.4
           path: source/**/build/libs/*.jar
           if-no-files-found: error
-          
